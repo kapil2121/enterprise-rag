@@ -95,7 +95,12 @@ def reconstruct_paragraphs(text: str) -> str:
         if not line:
             flush_paragraph()
             continue
-
+            
+        if line.startswith("End of sample handbook"):
+            flush_paragraph()
+            reconstructed.append(line)
+            continue
+        
         non_empty_count += 1
 
         if non_empty_count <= 2:
