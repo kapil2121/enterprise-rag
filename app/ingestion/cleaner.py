@@ -29,6 +29,15 @@ def normalize_page_text(text: str) -> str:
     return text.strip()
 
 
+def split_metadata_line(line: str) -> list[str]:
+    pattern = (
+        r"\s+(?=(?:Document ID|Version|Effective date):)"
+    )
+
+    return [
+        part.strip()
+        for part in re.split(pattern, line.strip(), flags=re.IGNORECASE)
+    ]
 
 
 def remove_repeated_page_headers(pages: list[dict]) -> list[dict]:
@@ -84,6 +93,18 @@ def reconstruct_paragraphs(text: str) -> str:
 
         if not line:
             flush_paragraph()
+            continue
+
+        if re.match(
+            r"^(Document ID|Version|Effective date):",
+            line,
+            re.IGNORECASE
+        ):
+            flush_paragraph()
+
+            metadata_fields = split_metadata_line(line)
+            reconstructed.extend(metadata_fields)
+
             continue
 
         if heading_pattern.match(line):
