@@ -82,6 +82,10 @@ def reconstruct_paragraphs(text: str) -> str:
         r"^\s*\d+(?:\.\d+)*\.?\s+[A-Z]"
     )
 
+    bullet_pattern = re.compile(
+        r"^\s*[-*•▪]\s+"
+    )
+
     def flush_paragraph():
         if current_paragraph:
             reconstructed.append(
@@ -121,6 +125,11 @@ def reconstruct_paragraphs(text: str) -> str:
             continue
 
         if heading_pattern.match(line):
+            flush_paragraph()
+            reconstructed.append(line)
+            continue
+
+        if bullet_pattern.match(line):
             flush_paragraph()
             reconstructed.append(line)
             continue
