@@ -76,6 +76,7 @@ def reconstruct_paragraphs(text: str) -> str:
     lines = text.splitlines()
     reconstructed = []
     current_paragraph = []
+    non_empty_count = 0
 
     heading_pattern = re.compile(
         r"^\s*\d+(?:\.\d+)*\.?\s+[A-Z]"
@@ -93,6 +94,13 @@ def reconstruct_paragraphs(text: str) -> str:
 
         if not line:
             flush_paragraph()
+            continue
+
+        non_empty_count += 1
+
+        if non_empty_count <= 2:
+            flush_paragraph()
+            reconstructed.append(line)
             continue
 
         if re.match(
