@@ -8,6 +8,7 @@ from app.ingestion.cleaner import (
     reconstruct_paragraphs
 )
 from app.ingestion.metadata_extractor import extract_metadata
+from app.ingestion.table_extractor import extract_tables_from_pdf
 
 app = FastAPI(
     title="Enterprise Document Intelligence",
@@ -84,6 +85,10 @@ async def upload_document(file: UploadFile = File(...)):
                 detail="No extractable text found in PDF"
             )
 
+        file.file.seek(0)
+
+        tables = extract_tables_from_pdf(file.file)
+
         # 5. Return extraction result
 
         return {
@@ -91,7 +96,8 @@ async def upload_document(file: UploadFile = File(...)):
             "metadata": metadata,
             "total_pages": len(pdf_reader.pages),
             "extracted_characters": len(full_text),
-            "pages": extracted_pages
+            "pages": extracted_pages,
+            "tables": tables,
         }
 
     except HTTPException:
