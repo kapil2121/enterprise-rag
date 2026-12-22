@@ -8,7 +8,10 @@ from app.ingestion.cleaner import (
     reconstruct_paragraphs
 )
 from app.ingestion.metadata_extractor import extract_metadata
-from app.ingestion.table_extractor import extract_tables_from_pdf
+from app.ingestion.table_extractor import (
+    extract_tables_from_pdf,
+    convert_table_to_text
+)
 
 app = FastAPI(
     title="Enterprise Document Intelligence",
@@ -89,8 +92,18 @@ async def upload_document(file: UploadFile = File(...)):
 
         tables = extract_tables_from_pdf(file.file)
 
-        # 5. Return extraction result
+        table_chunks = []
 
+        for table in tables:
+            table_chunks.extend(
+                convert_table_to_text(
+                    table["rows"],
+                    page_number=table["page_number"],
+                    document_id=metadata["document_id"]
+                )
+            )
+
+        # 5. Return extraction result
         return {
             "filename": file.filename,
             "metadata": metadata,
@@ -98,6 +111,7 @@ async def upload_document(file: UploadFile = File(...)):
             "extracted_characters": len(full_text),
             "pages": extracted_pages,
             "tables": tables,
+            "table_chunks": table_chunks
         }
 
     except HTTPException:

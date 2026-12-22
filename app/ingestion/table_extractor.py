@@ -25,7 +25,12 @@ def extract_tables_from_pdf(file: BinaryIO) -> list[dict]:
 
 
 
-def convert_table_to_text(rows: list[list]) -> list[str]:
+def convert_table_to_text(
+    rows: list[list],
+    page_number: int,
+    document_id: str
+) -> list[dict]:
+
     if not rows or len(rows) < 2:
         return []
 
@@ -39,6 +44,14 @@ def convert_table_to_text(rows: list[list]) -> list[str]:
             if value:
                 row_text.append(f"{header}: {value}")
 
-        converted_rows.append(". ".join(row_text) + ".")
+        if not row_text:
+            continue
+
+        converted_rows.append({
+            "content": ". ".join(row_text) + ".",
+            "page_number": page_number,
+            "document_id": document_id,
+            "source_type": "table"
+        })
 
     return converted_rows
