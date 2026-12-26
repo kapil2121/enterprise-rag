@@ -76,7 +76,6 @@ Empty folders such as `app/chunking`, `app/embeddings`, and `app/retrieval` are 
 
 ### Successful response
 
-
 ```json
 {
   "filename": "sample_employee_hr_policy.pdf",
