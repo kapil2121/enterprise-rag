@@ -40,9 +40,22 @@ def convert_table_to_text(
     for row in rows[1:]:
         row_text = []
 
-        for header, value in zip(headers, row):
-            if value:
-                row_text.append(f"{header}: {value}")
+        for index, header in enumerate(headers):
+            value = row[index] if index < len(row) else None
+
+            if value is None or not str(value).strip():
+                value = "Not specified"
+
+            row_text.append(
+                f"{header}: {str(value).strip()}"
+            )
+
+        if len(row) > len(headers):
+            for index, value in enumerate(row[len(headers):], start=1):
+                if value and str(value).strip():
+                    row_text.append(
+                        f"Additional column {index}: {str(value).strip()}"
+                    )
 
         if not row_text:
             continue
